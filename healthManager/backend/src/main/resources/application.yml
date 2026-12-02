@@ -1,0 +1,34 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/health_manager?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: "123456"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    # 失败要快速暴露，避免请求被 Lettuce 默认超时拖住（前端 axios 只有 10s）
+    timeout: 2000ms
+    connect-timeout: 2000ms
+    lettuce:
+      shutdown-timeout: 200ms
+  servlet:
+    multipart:
+      max-file-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+
+hm:
+  jwt:
+    secret: health-manager-jwt-secret-2026-please-change-to-a-long-random-string
+    expire-minutes: 120
+  upload-dir: ./files

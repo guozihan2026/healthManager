@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="docx-page-size" content="A4">
+<title>东软居民健康管理慢病干预平台 详细设计说明书 详细设计说明书</title>
+<style>
+@page { @bottom-center { content: counter(page); } }
+@page cover { @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+:root {
+
+  --typography-fontFamily-heading: 微软雅黑, Microsoft YaHei, PingFang SC;
+  --typography-fontFamily-body: 微软雅黑, Microsoft YaHei, PingFang SC;
+  --typography-fontSize-title: 26pt;
+  --typography-fontSize-h1: 20pt;
+  --typography-fontSize-h2: 13pt;
+  --typography-fontSize-h3: 11pt;
+  --typography-fontSize-h4: 10pt;
+  --typography-fontSize-body: 10pt;
+  --typography-fontSize-small: 9pt;
+  --typography-lineHeight-body: 1.6;
+  --typography-fontWeight-heading: 600;
+  --color-primary: #1565C0;
+  --color-secondary: #0288D1;
+  --color-accent: #00897B;
+  --color-text: #212121;
+  --color-textSecondary: #616161;
+  --color-heading: #1A237E;
+  --color-border: #E0E0E0;
+  --color-highlight: #F5F7FA;
+  --spacing-paragraph: 0.6em;
+  --spacing-section: 2em;
+  --spacing-block: 1em;
+  --color-background: #FFFFFF;
+  --spacing-xs: 0.25em;
+  --spacing-sm: 0.4em;
+  --spacing-md: 0.6em;
+  --spacing-lg: 0.8em;
+  --spacing-xl: 1.2em;
+  --spacing-indent-sm: 0.6em;
+  --spacing-indent-list: 1.8em;
+  --spacing-indent-toc: 1.5em;
+  --spacing-cover-gap: 3em;
+  --spacing-cover-bottom: 6em;
+  --spacing-cell: 0.45em 0.6em;
+  --spacing-inline-code: 0.05em 0.3em;
+  --fs-code: 8.5pt;
+  --fs-code-inline: 0.92em;
+
+  --fs-title: var(--typography-fontSize-title, 26pt);
+  --fs-h1: var(--typography-fontSize-h1, 20pt);
+  --fs-h2: var(--typography-fontSize-h2, 13pt);
+  --fs-h3: var(--typography-fontSize-h3, 11pt);
+  --fs-h4: var(--typography-fontSize-h4, 10pt);
+  --fs-body: var(--typography-fontSize-body, 10pt);
+  --fs-small: var(--typography-fontSize-small, 9pt);
+  --ff-heading: var(--typography-fontFamily-heading, "微软雅黑");
+  --ff-body: var(--typography-fontFamily-body, "微软雅黑");
+  --ff-mono: Consolas, "Source Code Pro", monospace;
+  --lh-body: var(--typography-lineHeight-body, 1.6);
+  --fw-heading: var(--typography-fontWeight-heading, 600);
+  --color-muted: var(--color-textSecondary, #616161);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); background: var(--color-background); max-width: 15.6cm; margin: 0 auto; }
+
+/* ---- 封面 ---- */
+section[role="cover"] { min-height: 24cm; padding: 4cm 2.5cm; background: var(--color-highlight); }
+.cover-brand { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h4); color: var(--color-primary); letter-spacing: 0.3em; margin-bottom: var(--spacing-cover-gap); }
+.cover-category { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h3); color: var(--color-muted); margin-bottom: var(--spacing-block); }
+section[role="cover"] h1 { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-heading); color: var(--color-heading); line-height: 1.4; margin-bottom: var(--spacing-block); }
+.cover-subtitle { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h2); color: var(--color-primary); margin-bottom: var(--spacing-cover-bottom); }
+.cover-meta { text-align: center; font-size: var(--fs-small); color: var(--color-muted); }
+
+/* ---- 目录 ---- */
+.doc-toc { padding: var(--spacing-section) 0; border-bottom: 1px solid var(--color-border); }
+.toc-title { font-family: var(--ff-heading); font-weight: var(--fw-heading); font-size: var(--fs-h2); color: var(--color-heading); margin-bottom: var(--spacing-lg); }
+.toc-list { padding-left: var(--spacing-indent-toc); }
+.toc-list li { margin-bottom: var(--spacing-sm); }
+.toc-list a { color: var(--color-text); text-decoration: none; }
+
+/* ---- 摘要 ---- */
+.executive-summary { margin: var(--spacing-section) 0; padding: var(--spacing-block) var(--spacing-xl); border-left: 4px solid var(--color-primary); background: var(--color-highlight); }
+.summary-header h2 { font-family: var(--ff-heading); font-size: var(--fs-h2); color: var(--color-heading); margin-bottom: var(--spacing-md); }
+.summary-body { font-size: var(--fs-body); }
+
+/* ---- 正文 ---- */
+.report-body { padding-top: var(--spacing-section); }
+.report-body h2 { font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: var(--fw-heading); color: var(--color-heading); border-left: 4px solid var(--color-primary); padding-left: var(--spacing-indent-sm); margin-top: var(--spacing-section); margin-bottom: var(--spacing-paragraph); }
+.report-body h3 { font-family: var(--ff-heading); font-size: var(--fs-h3); font-weight: var(--fw-heading); color: var(--color-primary); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+.report-body h4 { font-size: var(--fs-h4); font-weight: var(--fw-heading); color: var(--color-text); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+.report-body p { margin-bottom: var(--spacing-paragraph); text-align: justify; }
+.report-body ul, .report-body ol { padding-left: var(--spacing-indent-list); margin-bottom: var(--spacing-paragraph); }
+.report-body li { margin-bottom: var(--spacing-xs); }
+
+table { width: 100%; border-collapse: collapse; margin: var(--spacing-block) 0; font-size: var(--fs-small); }
+th, td { border: 1px solid var(--color-border); padding: var(--spacing-cell); text-align: left; vertical-align: top; }
+th { background: var(--color-highlight); color: var(--color-heading); font-weight: var(--fw-heading); }
+tr:nth-child(even) td { background: var(--color-highlight); }
+
+pre.code-block { background: var(--color-highlight); border: 1px solid var(--color-border); padding: var(--spacing-lg); font-family: var(--ff-mono); font-size: var(--fs-code); line-height: 1.45; white-space: pre-wrap; margin: var(--spacing-block) 0; }
+code { font-family: var(--ff-mono); font-size: var(--fs-code-inline); background: var(--color-highlight); padding: var(--spacing-inline-code); }
+pre.code-block code { background: transparent; padding: 0; }
+
+hr.section-divider { border: none; border-top: 1px solid var(--color-border); margin: var(--spacing-section) 0 0; }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-brand">Neusoft</p>
+  <p class="cover-category">综合实训项目文档</p>
+  <h1>东软居民健康管理慢病干预平台 详细设计说明书</h1>
+  <p class="cover-subtitle">详 细 设 计 说 明 书</p>
+  <div class="cover-meta">
+    <p>东软居民健康管理慢病干预平台项目组 | 版本 V1.0 | 2026 年 12 月</p>
+  </div>
+</section>
+
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目 录</p>
+  <ol class="toc-list">
+<li><a href="#section-1">1 引言</a></li>
+<li><a href="#section-2">2 总体设计</a></li>
+<li><a href="#section-3">3 数据库设计</a></li>
+<li><a href="#section-4">4 接口设计</a></li>
+<li><a href="#section-5">5 前端详细设计</a></li>
+<li><a href="#section-6">6 后端模块详细设计</a></li>
+<li><a href="#section-7">7 出错处理与安全设计</a></li>
+<li><a href="#section-8">8 系统部署与测试要点</a></li>
+  </ol>
+</nav>
+
+<section class="executive-summary">
+  <div class="summary-header"><h2>文档摘要</h2></div>
+  <table>
+    <thead><tr><th>前端页面</th><th>功能模块</th><th>数据库表</th><th>REST 接口</th></tr></thead>
+    <tbody><tr><td>9 个（Vue + ECharts）</td><td>8 个（登录/首页/体征/报告/分析/计划/消息/设置）</td><td>12 张（MySQL 8.0）</td><td>40+ 个（JWT 鉴权）</td></tr></tbody>
+  </table>
+  <div class="summary-body"><p>本文档依据前端原型与数据库脚本，给出系统的总体架构、12 张数据表结构、40 余个 REST 接口定义、9 个页面的交互设计与后端关键业务逻辑（体征统计、风险评估、计划进度、打卡成就），并附出错处理、安全设计与部署测试要点，可直接作为编码与验收依据。</p></div>
+</section>
+
+<main class="report-body">
+<h2 id="section-1">1 引言</h2>
+<p>以下各节给出本部分的具体设计内容。</p>
+<h3>1.1 编写目的</h3>
+<p>本文档在《东软居民健康管理慢病干预平台》需求分析与概要设计的基础上，对系统的总体架构、数据库结构、接口定义、前端页面与后端模块进行详细设计，作为编码实现、系统测试与项目验收的直接依据。</p>
+<p>预期读者：本项目开发人员、测试人员、指导教师及项目评审人员。</p>
+<h3>1.2 项目背景</h3>
+<p>随着慢性病（高血压、糖尿病、高血脂等）成为影响居民健康的主要因素，居民对日常体征监测、健康评估与个性化干预的需求日益增长。本平台面向居民用户，提供健康数据采集、体征趋势分析、慢病风险评估、干预计划管理与健康消息通知等服务，帮助用户"科学管理健康，享受品质生活"。</p>
+<p>本项目为综合实训项目，当前阶段交付内容为：前端原型（HTML + Vue + ECharts）、数据库脚本（MySQL 8.0），以及本文档描述的后端详细设计方案。</p>
+<h3>1.3 术语与缩略语</h3>
+<table>
+<thead><tr>
+<th>术语</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>体征（Sign）</td><td>用户测量的生理指标，含心率、血压、血糖、体重、血氧、睡眠、步数 7 类</td></tr>
+<tr><td>干预计划</td><td>针对慢病风险制定的阶段性健康任务方案，含计划库模板与用户计划两层</td></tr>
+<tr><td>健康画像</td><td>从血压、血糖、心率、睡眠、运动、饮食 6 个维度对用户健康的量化评分</td></tr>
+<tr><td>慢病风险评估</td><td>对高血压、糖尿病、高血脂、冠心病 4 类疾病的风险等级评定</td></tr>
+<tr><td>MVVM</td><td>Model-View-ViewModel，Vue 采用的前端数据绑定模式</td></tr>
+<tr><td>REST</td><td>表述性状态传递，本系统后端接口设计风格</td></tr>
+</tbody></table>
+<h3>1.4 参考资料</h3>
+<ol><li>素材包 <code>healthManager/</code> 前端原型（9 个 HTML 页面、style.css、img 图片资源）</li><li>素材包 <code>health_manager.sql</code> 数据库脚本（12 张表 + 测试数据）</li><li>Vue.js 2.x 官方文档、ECharts 5 官方文档、axios 0.18 使用文档</li><li>MySQL 8.0 参考手册、GB/T 8567《计算机软件文档编制规范》</li></ol>
+<hr class="section-divider">
+<h2 id="section-2">2 总体设计</h2>
+<p>本章从系统架构、技术选型、功能模块划分与运行环境四个方面给出系统设计全貌。</p>
+<h3>2.1 系统架构</h3>
+<p>系统采用前后端分离的 B/S 架构，分三层：</p>
+<pre class="code-block"><code>┌─────────────────────────────────────────────┐
+│  表现层（前端）                              │
+│  HTML + CSS + Vue.js 2 + ECharts + axios    │
+│  9 个单页：登录/首页/我的健康/报告/分析/      │
+│  计划/服务/消息/设置                          │
+└──────────────────┬──────────────────────────┘
+                   │ HTTP / JSON（REST API）
+┌──────────────────▼──────────────────────────┐
+│  业务层（后端）                              │
+│  Controller → Service → Mapper 三层         │
+│  8 个业务模块（见 2.3 节）                   │
+└──────────────────┬──────────────────────────┘
+                   │ JDBC / MyBatis
+┌──────────────────▼──────────────────────────┐
+│  数据层                                      │
+│  MySQL 8.0（health_manager 库，12 张表）     │
+│  本地文件存储（报告 PDF）                    │
+└─────────────────────────────────────────────┘</code></pre>
+<p>前端原型当前以页面内写死的示例数据 + localStorage 模拟数据交互；正式实现时，将 axios 请求指向后端 REST API，由后端读写 MySQL 完成真实数据闭环。</p>
+<h3>2.2 技术选型</h3>
+<table>
+<thead><tr>
+<th>层次</th>
+<th>技术</th>
+<th>版本</th>
+<th>选型理由</th>
+</tr></thead><tbody>
+<tr><td>前端框架</td><td>Vue.js</td><td>2.x</td><td>渐进式框架，MVVM 双向绑定，学习成本低</td></tr>
+<tr><td>图表库</td><td>ECharts</td><td>5.x</td><td>折线图、仪表盘、雷达图开箱即用，主题可定制</td></tr>
+<tr><td>HTTP 客户端</td><td>axios</td><td>0.18.0</td><td>基于 Promise，支持拦截器统一处理 token</td></tr>
+<tr><td>后端框架</td><td>Spring Boot</td><td>2.7.x</td><td>内嵌容器、自动装配，快速开发 REST 服务</td></tr>
+<tr><td>持久层</td><td>MyBatis / MyBatis-Plus</td><td>3.5.x</td><td>SQL 可控，与现有表结构贴合</td></tr>
+<tr><td>数据库</td><td>MySQL</td><td>8.0</td><td>InnoDB 事务支持，utf8mb4 字符集</td></tr>
+<tr><td>密码加密</td><td>MD5（盐值增强建议改 BCrypt）</td><td>—</td><td>现有测试数据为 32 位 MD5（<code>123456</code> 的 MD5 值）</td></tr>
+</tbody></table>
+<h3>2.3 功能模块划分</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>模块</th>
+<th>对应页面</th>
+<th>主要职责</th>
+</tr></thead><tbody>
+<tr><td>M01</td><td>登录认证模块</td><td>index.html</td><td>账号登录、验证码登录、记住账号、会话保持</td></tr>
+<tr><td>M02</td><td>首页概览模块</td><td>home.html</td><td>今日体征指标卡、健康打卡</td></tr>
+<tr><td>M03</td><td>体征监测模块</td><td>health.html</td><td>体征趋势图（6 类体征 × 4 种时间范围）、综合趋势对比、设备管理</td></tr>
+<tr><td>M04</td><td>健康报告模块</td><td>report.html</td><td>体检报告列表、健康评估（评分趋势 + 仪表盘）、报告归档与下载</td></tr>
+<tr><td>M05</td><td>健康分析模块</td><td>analysis.html</td><td>血压趋势分析、糖尿病风险仪表盘、慢病风险网格、健康画像雷达图</td></tr>
+<tr><td>M06</td><td>干预计划模块</td><td>plan.html</td><td>我的计划（进度 + 任务清单勾选）、计划库浏览与加入、干预成效展示</td></tr>
+<tr><td>M07</td><td>消息通知模块</td><td>message.html</td><td>消息分类筛选、未读标记、已读回执</td></tr>
+<tr><td>M08</td><td>系统设置模块</td><td>service.html / settings.html</td><td>资料卡展示、个人资料编辑、通知偏好、主题设置、退出登录</td></tr>
+</tbody></table>
+<h3>2.4 运行环境</h3>
+<table>
+<thead><tr>
+<th>项目</th>
+<th>要求</th>
+</tr></thead><tbody>
+<tr><td>客户端</td><td>Chrome / Edge 等现代浏览器，分辨率建议 1280×800 以上</td></tr>
+<tr><td>Web 服务器</td><td>Nginx（静态资源）或 Spring Boot 内嵌 Tomcat</td></tr>
+<tr><td>应用服务</td><td>JDK 1.8+，Spring Boot 2.7.x</td></tr>
+<tr><td>数据库服务</td><td>MySQL 8.0，存储引擎 InnoDB，字符集 utf8mb4</td></tr>
+<tr><td>文件存储</td><td>服务器本地目录 <code>/files</code>（报告 PDF），建议生产环境替换为对象存储</td></tr>
+</tbody></table>
+<hr class="section-divider">
+<h2 id="section-3">3 数据库设计</h2>
+<p>本章给出数据库概况、实体关系说明，以及 12 张表的字段级详细定义与索引建议。</p>
+<h3>3.1 数据库概况</h3>
+<ul><li>库名：<code>health_manager</code>，字符集 <code>utf8mb4</code>，排序规则 <code>utf8mb4_general_ci</code>，存储引擎 InnoDB。</li><li>共 12 张表；按设计约定<strong>未建外键约束与普通索引</strong>，表间关联由应用层维护（关联列均有注释说明）。</li><li>主键统一采用 <code>BIGINT AUTO_INCREMENT</code>。</li></ul>
+<h3>3.2 实体关系（ER）说明</h3>
+<pre class="code-block"><code>sys_user（用户，核心实体）
+ ├─1:N─ device              设备
+ ├─1:N─ sign_record         体征记录（另关联 device.device_id 作为数据来源）
+ ├─1:N─ health_report       健康报告
+ ├─1:N─ health_analysis     健康分析（趋势/画像）
+ ├─1:N─ risk_assessment     慢病风险评估
+ ├─1:N─ intervention_plan   干预计划
+ ├─1:N─ message             消息通知
+ ├─1:N─ achievement         成就
+ └─1:N─ punch_record        健康打卡
+
+plan_library（计划库模板，不关联用户）
+ └─1:N─ intervention_plan.source_lib_id（用户加入模板后生成；自定义计划为 NULL）
+
+intervention_plan
+ └─1:N─ plan_task           计划任务清单</code></pre>
+<h3>3.3 表结构详细设计</h3>
+<p>以下按表逐一给出字段类型、约束与业务含义。</p>
+<h4>3.3.1 sys_user 用户表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>username</td><td>VARCHAR(50)</td><td>否</td><td>—</td><td>登录账号</td></tr>
+<tr><td>password</td><td>VARCHAR(100)</td><td>否</td><td>—</td><td>密码（加密存储，测试数据为 MD5）</td></tr>
+<tr><td>name</td><td>VARCHAR(50)</td><td>否</td><td>—</td><td>真实姓名</td></tr>
+<tr><td>phone</td><td>VARCHAR(20)</td><td>否</td><td>—</td><td>手机号（登录凭据之一）</td></tr>
+<tr><td>email</td><td>VARCHAR(100)</td><td>是</td><td>NULL</td><td>邮箱</td></tr>
+<tr><td>gender</td><td>VARCHAR(10)</td><td>是</td><td>'男'</td><td>性别：男/女</td></tr>
+<tr><td>birth_date</td><td>DATE</td><td>是</td><td>NULL</td><td>出生日期</td></tr>
+<tr><td>address</td><td>VARCHAR(200)</td><td>是</td><td>NULL</td><td>居住地址</td></tr>
+<tr><td>role</td><td>VARCHAR(20)</td><td>否</td><td>'普通用户'</td><td>角色：普通用户/医生/管理员</td></tr>
+<tr><td>avatar</td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>头像 URL</td></tr>
+<tr><td>status</td><td>TINYINT</td><td>否</td><td>1</td><td>账号状态：0 禁用 1 启用</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+<tr><td>update_time</td><td>DATETIME</td><td>否</td><td>当前时间（自动更新）</td><td>更新时间</td></tr>
+</tbody></table>
+<h4>3.3.2 device 设备表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>device_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>所属用户，逻辑关联 sys_user</td></tr>
+<tr><td>device_name</td><td>VARCHAR(50)</td><td>否</td><td>—</td><td>设备名称，如"智能手环"</td></tr>
+<tr><td>device_type</td><td>VARCHAR(30)</td><td>否</td><td>—</td><td>类型：手环/血压计/体重秤/血糖仪</td></tr>
+<tr><td>status</td><td>VARCHAR(20)</td><td>否</td><td>'已连接'</td><td>连接状态：已连接/未连接</td></tr>
+<tr><td>battery</td><td>INT</td><td>否</td><td>0</td><td>电量百分比 0-100</td></tr>
+<tr><td>bind_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>绑定时间</td></tr>
+</tbody></table>
+<h4>3.3.3 sign_record 体征记录表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>record_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>sign_type</td><td>VARCHAR(20)</td><td>否</td><td>—</td><td>heart/bp/glucose/weight/spo2/sleep/steps</td></tr>
+<tr><td>value</td><td>DECIMAL(10,2)</td><td>否</td><td>—</td><td>测量主值（心率值、收缩压、血糖值等）</td></tr>
+<tr><td>value2</td><td>DECIMAL(10,2)</td><td>是</td><td>NULL</td><td>测量次值（仅血压类型存舒张压）</td></tr>
+<tr><td>unit</td><td>VARCHAR(20)</td><td>否</td><td>—</td><td>单位：次/分、mmHg、mmol/L、kg、%、小时、步</td></tr>
+<tr><td>measure_time</td><td>DATETIME</td><td>否</td><td>—</td><td>测量时间</td></tr>
+<tr><td>source</td><td>VARCHAR(20)</td><td>否</td><td>'手动'</td><td>数据来源：手动录入/设备同步</td></tr>
+<tr><td>device_id</td><td>BIGINT</td><td>是</td><td>NULL</td><td>来源设备（手动录入为空）</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>记录创建时间</td></tr>
+</tbody></table>
+<p>设计要点：血压的收缩压/舒张压共用一行，收缩压存 <code>value</code>、舒张压存 <code>value2</code>，避免拆表；其余体征 <code>value2</code> 置 NULL。</p>
+<h4>3.3.4 health_report 健康报告表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>report_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>report_type</td><td>VARCHAR(30)</td><td>否</td><td>—</td><td>体检报告/健康评估报告</td></tr>
+<tr><td>title</td><td>VARCHAR(100)</td><td>否</td><td>—</td><td>报告标题</td></tr>
+<tr><td>report_date</td><td>DATE</td><td>否</td><td>—</td><td>报告日期</td></tr>
+<tr><td>status</td><td>VARCHAR(20)</td><td>否</td><td>'正常'</td><td>结论：正常/良好/异常</td></tr>
+<tr><td>score</td><td>INT</td><td>是</td><td>NULL</td><td>健康评分 0-100（健康评估报告使用）</td></tr>
+<tr><td>file_url</td><td>VARCHAR(255)</td><td>是</td><td>NULL</td><td>报告 PDF 下载地址</td></tr>
+<tr><td>is_archived</td><td>TINYINT</td><td>否</td><td>0</td><td>是否归档：0 否 1 是</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+</tbody></table>
+<h4>3.3.5 health_analysis 健康分析表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>analysis_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>analysis_type</td><td>VARCHAR(30)</td><td>否</td><td>—</td><td>trend 趋势分析 / portrait 健康画像</td></tr>
+<tr><td>analysis_date</td><td>DATE</td><td>否</td><td>—</td><td>分析日期</td></tr>
+<tr><td>content</td><td>TEXT</td><td>是</td><td>NULL</td><td>分析结果（JSON 格式，存多维度数值）</td></tr>
+<tr><td>conclusion</td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>分析结论/健康建议</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+</tbody></table>
+<p><code>content</code> JSON 约定：trend 型存 <code>{"heart":[...],"bp":[...],"glucose":[...]}</code>（血糖数值 ×10 取整存储）；portrait 型存六维评分 <code>{"bp":85,"glucose":88,"heart":80,"sleep":72,"sport":65,"diet":78}</code>。</p>
+<h4>3.3.6 risk_assessment 慢病风险评估表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>risk_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>disease</td><td>VARCHAR(30)</td><td>否</td><td>—</td><td>评估疾病：高血压/糖尿病/高血脂/冠心病</td></tr>
+<tr><td>risk_level</td><td>VARCHAR(20)</td><td>否</td><td>—</td><td>低风险/中风险/高风险</td></tr>
+<tr><td>score</td><td>INT</td><td>否</td><td>—</td><td>风险分数 0-100</td></tr>
+<tr><td>advice</td><td>VARCHAR(200)</td><td>是</td><td>NULL</td><td>健康建议</td></tr>
+<tr><td>assess_date</td><td>DATE</td><td>否</td><td>—</td><td>评估日期</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+</tbody></table>
+<h4>3.3.7 plan_library 计划库模板表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>lib_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>plan_name</td><td>VARCHAR(100)</td><td>否</td><td>—</td><td>计划名称</td></tr>
+<tr><td>description</td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>计划描述</td></tr>
+<tr><td>tags</td><td>VARCHAR(100)</td><td>是</td><td>NULL</td><td>标签，逗号分隔，如"饮食,控糖"</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+</tbody></table>
+<h4>3.3.8 intervention_plan 用户干预计划表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>plan_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>source_lib_id</td><td>BIGINT</td><td>是</td><td>NULL</td><td>来源模板，逻辑关联 plan_library（自定义计划为 NULL）</td></tr>
+<tr><td>plan_name</td><td>VARCHAR(100)</td><td>否</td><td>—</td><td>计划名称</td></tr>
+<tr><td>tag</td><td>VARCHAR(50)</td><td>是</td><td>NULL</td><td>计划标签，如"专项饮食"</td></tr>
+<tr><td>description</td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>计划描述</td></tr>
+<tr><td>start_date</td><td>DATE</td><td>否</td><td>—</td><td>开始日期</td></tr>
+<tr><td>end_date</td><td>DATE</td><td>否</td><td>—</td><td>结束日期</td></tr>
+<tr><td>progress</td><td>INT</td><td>否</td><td>0</td><td>完成进度 0-100，含 CHECK 约束</td></tr>
+<tr><td>status</td><td>VARCHAR(20)</td><td>否</td><td>'进行中'</td><td>进行中/已完成/已停止</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+</tbody></table>
+<h4>3.3.9 plan_task 计划任务表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>task_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>plan_id</td><td>BIGINT</td><td>否</td><td>—</td><td>所属计划，逻辑关联 intervention_plan</td></tr>
+<tr><td>task_text</td><td>VARCHAR(200)</td><td>否</td><td>—</td><td>任务内容</td></tr>
+<tr><td>frequency</td><td>VARCHAR(20)</td><td>否</td><td>'每日'</td><td>执行频率：每日/每周</td></tr>
+<tr><td>is_done</td><td>TINYINT</td><td>否</td><td>0</td><td>0 未完成 1 已完成</td></tr>
+<tr><td>sort</td><td>INT</td><td>否</td><td>0</td><td>排序号</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>创建时间</td></tr>
+</tbody></table>
+<h4>3.3.10 message 消息通知表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>msg_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>接收用户，逻辑关联 sys_user</td></tr>
+<tr><td>title</td><td>VARCHAR(100)</td><td>否</td><td>—</td><td>消息标题</td></tr>
+<tr><td>content</td><td>VARCHAR(500)</td><td>否</td><td>—</td><td>消息内容</td></tr>
+<tr><td>msg_type</td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>报告/提醒/系统/成就</td></tr>
+<tr><td>icon</td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>图标名称（对应前端 ICONS 库）</td></tr>
+<tr><td>color</td><td>VARCHAR(20)</td><td>是</td><td>NULL</td><td>图标颜色</td></tr>
+<tr><td>bg</td><td>VARCHAR(20)</td><td>是</td><td>NULL</td><td>图标背景色</td></tr>
+<tr><td>is_read</td><td>TINYINT</td><td>否</td><td>0</td><td>0 未读 1 已读</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>消息时间</td></tr>
+</tbody></table>
+<h4>3.3.11 achievement 成就表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>achievement_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>title</td><td>VARCHAR(100)</td><td>否</td><td>—</td><td>成就标题，如"坚持之星"</td></tr>
+<tr><td>description</td><td>VARCHAR(500)</td><td>是</td><td>NULL</td><td>成就描述</td></tr>
+<tr><td>icon</td><td>VARCHAR(30)</td><td>是</td><td>NULL</td><td>成就图标</td></tr>
+<tr><td>unlock_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>解锁时间</td></tr>
+</tbody></table>
+<h4>3.3.12 punch_record 健康打卡表</h4>
+<table>
+<thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>允许空</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>punch_id</td><td>BIGINT</td><td>否</td><td>自增</td><td>主键</td></tr>
+<tr><td>user_id</td><td>BIGINT</td><td>否</td><td>—</td><td>用户，逻辑关联 sys_user</td></tr>
+<tr><td>punch_date</td><td>DATE</td><td>否</td><td>—</td><td>打卡日期</td></tr>
+<tr><td>create_time</td><td>DATETIME</td><td>否</td><td>当前时间</td><td>打卡时间</td></tr>
+</tbody></table>
+<p>约束：同一用户同一 <code>punch_date</code> 只允许一条记录（应用层先查后插，或建议增加 <code>UNIQUE(user_id, punch_date)</code> 唯一索引）。</p>
+<h3>3.4 索引与性能建议</h3>
+<p>当前脚本仅保留主键。随数据量增长，建议补充以下索引：</p>
+<table>
+<thead><tr>
+<th>表</th>
+<th>建议索引</th>
+<th>支撑查询</th>
+</tr></thead><tbody>
+<tr><td>sign_record</td><td>(user_id, sign_type, measure_time)</td><td>体征趋势按类型与时间范围查询</td></tr>
+<tr><td>message</td><td>(user_id, is_read)</td><td>未读数角标统计</td></tr>
+<tr><td>punch_record</td><td>UNIQUE (user_id, punch_date)</td><td>打卡防重</td></tr>
+<tr><td>intervention_plan</td><td>(user_id, status)</td><td>我的计划列表</td></tr>
+<tr><td>sys_user</td><td>UNIQUE (username)、UNIQUE (phone)</td><td>登录查询与注册防重</td></tr>
+</tbody></table>
+<hr class="section-divider">
+<h2 id="section-4">4 接口设计</h2>
+<p>本章首先约定接口风格、认证方式与统一响应结构，再按功能模块给出接口清单与处理逻辑。</p>
+<h3>4.1 接口约定</h3>
+<ul><li>风格：REST，统一前缀 <code>/api</code>；数据格式 JSON，编码 UTF-8。</li><li>认证：登录成功后签发 token（JWT 建议），除登录/注册接口外均需携带请求头 <code>Authorization: Bearer &lt;token&gt;</code>；后端据此解析 user_id，前端不再传用户 ID，防止越权。</li><li>统一响应结构：</li></ul>
+<pre class="code-block"><code>{ "code": 200, "message": "success", "data": { } }</code></pre>
+<table>
+<thead><tr>
+<th>code</th>
+<th>含义</th>
+</tr></thead><tbody>
+<tr><td>200</td><td>成功</td></tr>
+<tr><td>400</td><td>参数校验失败</td></tr>
+<tr><td>401</td><td>未登录或 token 失效</td></tr>
+<tr><td>403</td><td>无权限</td></tr>
+<tr><td>404</td><td>资源不存在</td></tr>
+<tr><td>500</td><td>服务器内部错误</td></tr>
+</tbody></table>
+<h3>4.2 接口清单</h3>
+<p>本节内容如下。</p>
+<h4>M01 登录认证</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/auth/login</td><td>POST</td><td>账号（手机号）+密码登录；成功返回 token 与用户信息</td></tr>
+<tr><td>/api/auth/sms-login</td><td>POST</td><td>手机号 + 短信验证码登录</td></tr>
+<tr><td>/api/auth/sms-code</td><td>POST</td><td>发送短信验证码（60 秒倒计时防重发）</td></tr>
+<tr><td>/api/auth/register</td><td>POST</td><td>注册（原型中"立即注册"入口）</td></tr>
+<tr><td>/api/auth/logout</td><td>POST</td><td>退出登录，注销 token</td></tr>
+</tbody></table>
+<p>请求示例（POST /api/auth/login）：</p>
+<pre class="code-block"><code>{ "phone": "13812341234", "password": "123456" }</code></pre>
+<p>响应 data 示例：</p>
+<pre class="code-block"><code>{ "token": "eyJhbGciOi...", "userId": 1, "name": "张三", "role": "普通用户" }</code></pre>
+<p>处理逻辑：按手机号查 sys_user → 校验 status=1 → 密码摘要比对 → 签发 token。失败统一返回 401 与"手机号或密码错误"，不区分错误类型以防账号枚举。</p>
+<h4>M02 首页概览</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/home/summary</td><td>GET</td><td>今日指标卡：心率、血压（收缩/舒张）、血糖、今日步数 + 正常范围文案</td></tr>
+<tr><td>/api/home/punch</td><td>POST</td><td>健康打卡（当日唯一，重复打卡返回提示）</td></tr>
+<tr><td>/api/home/punch/status</td><td>GET</td><td>查询今日是否已打卡</td></tr>
+</tbody></table>
+<p>今日指标取值规则：各体征类型取<strong>当日最新一条</strong> sign_record；步数取当日记录的 value；无数据时对应指标卡显示 <code>--</code>。</p>
+<h4>M03 体征监测</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/signs/trend</td><td>GET</td><td>单体征趋势。参数：signType、range（7d/30d/90d/custom）、begin、end；返回日期序列与数值序列</td></tr>
+<tr><td>/api/signs/stats</td><td>GET</td><td>单体征统计：平均值/最大值/最小值（参数同上）</td></tr>
+<tr><td>/api/signs/compare</td><td>GET</td><td>综合趋势对比：一次返回心率、收缩压、血糖三序列（血糖 ×10 归一化）</td></tr>
+<tr><td>/api/signs</td><td>POST</td><td>手动录入体征记录（值域校验见 6.2 节）</td></tr>
+<tr><td>/api/devices</td><td>GET</td><td>当前用户设备列表</td></tr>
+<tr><td>/api/devices/{id}</td><td>PUT</td><td>更新设备状态/电量（设备同步场景）</td></tr>
+</tbody></table>
+<h4>M04 健康报告</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/reports</td><td>GET</td><td>报告列表。参数：type（体检报告/健康评估报告）、archived（0/1）</td></tr>
+<tr><td>/api/reports/{id}</td><td>GET</td><td>报告详情</td></tr>
+<tr><td>/api/reports/{id}/download</td><td>GET</td><td>下载报告 PDF（文件流）</td></tr>
+<tr><td>/api/reports/{id}/archive</td><td>PUT</td><td>归档/取消归档</td></tr>
+<tr><td>/api/assessment/latest</td><td>GET</td><td>最新健康评估：评分趋势序列 + 当前评分（仪表盘）</td></tr>
+</tbody></table>
+<h4>M05 健康分析</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/analysis/bp-trend</td><td>GET</td><td>血压趋势（收缩压/舒张压双序列）</td></tr>
+<tr><td>/api/analysis/diabetes-risk</td><td>GET</td><td>糖尿病风险评估（分数 + 等级 + 较上次变化）</td></tr>
+<tr><td>/api/analysis/risks</td><td>GET</td><td>4 类慢病风险列表（等级、分数、建议）</td></tr>
+<tr><td>/api/analysis/portrait</td><td>GET</td><td>健康画像六维评分 + 结论</td></tr>
+<tr><td>/api/analysis/refresh</td><td>POST</td><td>触发重新分析（重算 trend/portrait/risk 并落库）</td></tr>
+</tbody></table>
+<h4>M06 干预计划</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/plans/mine</td><td>GET</td><td>我的计划列表（含进度、状态、任务清单）</td></tr>
+<tr><td>/api/plans</td><td>POST</td><td>加入计划库模板生成用户计划（source_lib_id 记录来源，并按模板初始化任务清单）；自定义计划传 planName 等字段</td></tr>
+<tr><td>/api/plans/{id}/tasks</td><td>GET</td><td>计划任务清单</td></tr>
+<tr><td>/api/plans/tasks/{taskId}</td><td>PUT</td><td>勾选/取消任务；服务端重算 progress = 已完成任务数 ÷ 总任务数 × 100</td></tr>
+<tr><td>/api/plans/{id}/status</td><td>PUT</td><td>更新计划状态（进行中/已完成/已停止）</td></tr>
+<tr><td>/api/plans/{id}/effect</td><td>GET</td><td>干预成效：计划期内体征对比（如收缩压均值较干预前下降值）</td></tr>
+<tr><td>/api/plan-library</td><td>GET</td><td>计划库模板列表</td></tr>
+</tbody></table>
+<p>干预成效计算规则：取 start_date 前 7 天收缩压均值 A 与计划期内收缩压均值 B，返回 <code>A - B</code>；数据不足 7 天时返回提示"数据不足，暂无法评估"。</p>
+<h4>M07 消息通知</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/messages</td><td>GET</td><td>消息列表，参数 type（全部/报告/提醒/系统/成就）</td></tr>
+<tr><td>/api/messages/unread-count</td><td>GET</td><td>未读数（顶栏角标轮询，建议 60 秒一次）</td></tr>
+<tr><td>/api/messages/{id}/read</td><td>PUT</td><td>标记单条已读</td></tr>
+<tr><td>/api/messages/read-all</td><td>PUT</td><td>全部标记已读</td></tr>
+</tbody></table>
+<h4>M08 用户与设置</h4>
+<table>
+<thead><tr>
+<th>接口</th>
+<th>方法</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>/api/user/profile</td><td>GET</td><td>获取个人资料</td></tr>
+<tr><td>/api/user/profile</td><td>PUT</td><td>修改个人资料（姓名、手机号、邮箱、性别、出生日期、地址）</td></tr>
+<tr><td>/api/user/preferences</td><td>GET/PUT</td><td>通知开关偏好（报告通知/异常提醒/计划提醒/成就通知）</td></tr>
+<tr><td>/api/user/theme</td><td>PUT</td><td>主题设置（默认蓝/护眼绿/深色）</td></tr>
+<tr><td>/api/user/achievements</td><td>GET</td><td>成就列表（健康服务页成就横幅）</td></tr>
+</tbody></table>
+<hr class="section-divider">
+<h2 id="section-5">5 前端详细设计</h2>
+<p>本章覆盖 9 个页面的结构总览、全局布局与公共机制，并选取关键页面说明交互设计。</p>
+<h3>5.1 页面结构总览</h3>
+<table>
+<thead><tr>
+<th>页面文件</th>
+<th>菜单项</th>
+<th>核心组件/视图</th>
+</tr></thead><tbody>
+<tr><td>index.html</td><td>登录页</td><td>左侧品牌区（login-hero）+ 右侧登录卡（账号/验证码双 Tab）</td></tr>
+<tr><td>home.html</td><td>首页</td><td>横幅（含打卡卡）+ 4 张体征指标卡</td></tr>
+<tr><td>health.html</td><td>我的健康</td><td>三 Tab：体征数据（左导航 + 趋势图 + 统计卡）、趋势分析、设备管理</td></tr>
+<tr><td>report.html</td><td>健康报告</td><td>三 Tab：体检报告列表、健康评估（折线 + 仪表盘）、报告归档</td></tr>
+<tr><td>analysis.html</td><td>健康分析</td><td>三 Tab：健康趋势（血压图 + 风险仪表盘 + 建议卡）、风险评估网格、健康画像雷达图</td></tr>
+<tr><td>plan.html</td><td>干预计划</td><td>两 Tab：我的计划（计划卡 + 任务清单 + 干预成效）、计划库</td></tr>
+<tr><td>service.html</td><td>健康服务</td><td>资料卡 + 快捷入口宫格 + 成就横幅</td></tr>
+<tr><td>message.html</td><td>消息通知</td><td>类型 Tab + 消息列表（未读高亮，点击标已读）</td></tr>
+<tr><td>settings.html</td><td>系统设置</td><td>个人资料表单卡 + 通知偏好/主题/退出登录卡</td></tr>
+</tbody></table>
+<h3>5.2 全局布局与公共机制</h3>
+<ul><li><strong>app-shell 布局组件</strong>：顶栏（logo、平台名、消息铃铛 + 未读角标、用户徽章、退出按钮）+ 左侧导航（8 个菜单项，当前项高亮）+ 主内容区。各内页以 <code>&lt;app-shell current="home"&gt;</code> 包裹页面内容。</li><li><strong>icon 图标组件</strong>：内联 SVG path 字典（ICONS 对象）+ Vue render 函数实现，零外部依赖，约 30 个图标按名称引用。</li><li><strong>图表工具函数</strong>：<code>baseGrid()</code> 生成统一坐标轴样式；<code>useChart()</code> 初始化/复用 ECharts 实例（重复渲染前 dispose）；<code>bindResize()/unbindResize()</code> 在窗口 resize 时同步图表尺寸、销毁前释放实例，防止内存泄漏。</li><li><strong>配色规范</strong>：主色 <code>#1668ed</code>；语义色——红 <code>#ff4d4f</code>（心率/高风险）、橙 <code>#fa8c16</code>（血糖/中风险）、绿 <code>#52c41a</code>（良好/低风险）、紫 <code>#722ed1</code>（成就/睡眠）、青 <code>#13c2c2</code>（体重）；文字色 <code>#1f2937 / #4b5563 / #8a94a6</code> 三级。</li><li><strong>过渡方案</strong>：原型中数据写死在 Vue data 中（如 home 指标卡、health 六类体征序列、plan 任务清单），消息列表使用 localStorage 持久化；正式实现统一替换为 axios 调用第 4 章接口，并通过 axios 拦截器统一注入 token、统一处理 401 跳转登录。</li></ul>
+<h3>5.3 关键页面交互设计</h3>
+<p>选取交互最复杂的页面，逐一说明其交互细节与数据流。</p>
+<h4>5.3.1 登录页（index.html）</h4>
+<table>
+<thead><tr>
+<th>交互</th>
+<th>设计</th>
+</tr></thead><tbody>
+<tr><td>双 Tab 登录</td><td>账号登录（手机号 + 密码，密码可明文切换）/ 验证码登录（手机号 + 6 位验证码）</td></tr>
+<tr><td>验证码倒计时</td><td>点击"获取验证码"后 60 秒倒计时，期间禁止重复发送</td></tr>
+<tr><td>记住账号</td><td>勾选后手机号写入 localStorage（键 <code>hm_phone</code>），下次进入自动回填</td></tr>
+<tr><td>表单校验</td><td>手机号非空、密码非空，前端 alert 提示；正式版增加 11 位手机号正则校验</td></tr>
+</tbody></table>
+<h4>5.3.2 我的健康——体征数据 Tab（health.html）</h4>
+<ul><li>左侧体征导航：心率（红）、血压（蓝）、血糖（橙）、体重（青）、血氧（紫）、睡眠（紫）6 项，点击切换。</li><li>主区：趋势折线图（平滑曲线 + 渐变面积），Y 轴范围 = 该体征统计最小值 −5 ~ 最大值 +5；下方三张统计卡（平均/最高/最低）。</li><li>时间范围切换：近 7 天 / 近 30 天 / 近 90 天 / 自定义，切换后重新请求 <code>/api/signs/trend</code> 与 <code>/api/signs/stats</code>。</li><li>血压类型同时绘制收缩压与舒张压双序列（value/value2）。</li></ul>
+<h4>5.3.3 健康分析（analysis.html）</h4>
+<ul><li>血压趋势：收缩压（蓝）与舒张压（绿）双折线，X 轴为近 7 天日期。</li><li>糖尿病风险仪表盘：gauge 分段着色 0-30 绿（低）、30-70 黄（中）、70-100 红（高），指针色随等级，附"较上次无变化/上升/下降"文案。</li><li>健康画像：六维雷达图（血压/血糖/心率/睡眠/运动/饮食，各维满分 100），面积填充半透明主色。</li><li>底部建议卡：灯泡图标 + 分析结论文案（来自 health_analysis.conclusion）。</li></ul>
+<h4>5.3.4 干预计划（plan.html）</h4>
+<ul><li>我的计划卡：计划名 + 标签 + 起止日期 + 状态徽章；进度条按 progress 百分比渲染。</li><li>任务清单：每项含圆形勾选框，点击切换完成态（划线样式），前端即时更新后调 <code>PUT /api/plans/tasks/{taskId}</code>，由后端重算进度。</li><li>干预成效卡：趋势图标 + "血压下降 X mmHg" 文案 + 90px 迷你趋势图（计划期内收缩压序列）。</li><li>计划库：模板卡片（名称、描述、标签），点击"加入计划"调 <code>POST /api/plans</code>，成功后切回"我的计划"。</li></ul>
+<h4>5.3.5 消息通知（message.html）</h4>
+<ul><li>Tab 筛选：全部/报告/提醒/系统/成就，前端 computed 过滤。</li><li>未读消息标题加粗 + 左侧强调；点击消息项立即调已读接口并更新角标。</li><li>空态：居中"暂无消息"。</li></ul>
+<hr class="section-divider">
+<h2 id="section-6">6 后端模块详细设计</h2>
+<p>本章定义后端分层与包结构，并给出核心业务的处理规则与实现要点。</p>
+<h3>6.1 分层与包结构</h3>
+<pre class="code-block"><code>com.neusoft.healthmanager
+├── controller      // REST 接口层：参数校验、组装响应
+├── service         // 业务层：核心逻辑、跨表事务
+│   └── impl
+├── mapper          // 持久层：MyBatis 接口 + XML
+├── entity          // 与 12 张表一一对应的实体类
+├── dto / vo        // 请求/响应对象
+├── common          // 统一响应体、全局异常处理、常量
+├── config          // Web、跨域、拦截器配置
+└── util            // JWT、MD5/BCrypt、日期工具</code></pre>
+<h3>6.2 关键业务逻辑</h3>
+<p>以下给出体征统计、风险评估、计划进度、打卡成就等核心业务的处理规则。</p>
+<h4>6.2.1 体征趋势统计（M03）</h4>
+<ol><li>按 user_id + sign_type + 时间范围查询 sign_record，按 measure_time 升序。</li><li>趋势序列：日期数组（去重的测量日期，格式 MM/dd）+ 数值数组；血压同时返回 value、value2 双数组。</li><li>统计值：AVG / MAX / MIN（血压按收缩压计算，保留 1 位小数）。</li><li>范围参数映射：7d → CURDATE() − 6 天；30d / 90d 同理；custom → begin/end 必填且 begin ≤ end。</li></ol>
+<h4>6.2.2 慢病风险评估规则（M05）</h4>
+<p>风险分 score ∈ [0, 100]，等级映射：score &lt; 30 → 低风险；30 ≤ score &lt; 70 → 中风险；score ≥ 70 → 高风险。</p>
+<p>示例基线（可配置为规则表，后续由医生角色维护）：</p>
+<table>
+<thead><tr>
+<th>疾病</th>
+<th>主要输入</th>
+<th>打分参考</th>
+</tr></thead><tbody>
+<tr><td>高血压</td><td>近 30 天收缩压均值、高血压史</td><td>均值 &lt;120 记 10-20 分；120-139 记 30-45；≥140 记 60+</td></tr>
+<tr><td>糖尿病</td><td>近 30 天空腹血糖均值</td><td>&lt;6.1 记 10-20；6.1-7.0 记 35-50；&gt;7.0 记 65+</td></tr>
+<tr><td>高血脂</td><td>体检报告血脂项（人工/导入）</td><td>按报告结论映射</td></tr>
+<tr><td>冠心病</td><td>年龄、血压、心率变异性</td><td>综合加权</td></tr>
+</tbody></table>
+<p>每次评估生成 risk_assessment 记录，"较上次变化"取同 disease 上一次记录的 score 差值。</p>
+<h4>6.2.3 干预计划进度与成效（M06）</h4>
+<ul><li>任务勾选：更新 plan_task.is_done → 事务内 <code>progress = ROUND(100 * SUM(is_done) / COUNT(*))</code> 回写 intervention_plan → 全部完成时 status 置"已完成"并发成就/消息。</li><li>加入模板：复制 plan_library 的名称与描述到 intervention_plan（source_lib_id 记录来源），并插入该模板默认任务集（模板任务配置可存于 plan_library 扩展表或后端常量）。</li><li>成效计算见 4.2 节 M06 规则。</li></ul>
+<h4>6.2.4 健康打卡与成就（M02 / M08）</h4>
+<ol><li>打卡：按 (user_id, 当日) 查 punch_record，存在则返回"今日已打卡"；不存在插入。</li><li>连续打卡天数：按 punch_date 倒序遍历，中断即止，得到 streak。</li><li>成就解锁：streak 达到阈值（30 天 → "坚持之星"）时插入 achievement，并同步写入 message（msg_type=成就），前端角标 +1。</li></ol>
+<h4>6.2.5 消息生成时机（M07）</h4>
+<table>
+<thead><tr>
+<th>触发事件</th>
+<th>消息类型</th>
+<th>示例文案</th>
+</tr></thead><tbody>
+<tr><td>健康评估报告生成</td><td>报告</td><td>"您的 X 月健康评估已生成，点击查看详情。"</td></tr>
+<tr><td>体征越界（收缩压 ≥140 或空腹血糖 &gt;7.0 等）</td><td>提醒</td><td>"您今日血压测量值偏高（145/95 mmHg），建议及时监测并就医。"</td></tr>
+<tr><td>每日计划任务提醒（定时任务 20:00）</td><td>提醒</td><td>"今日任务：……请记得完成打卡。"</td></tr>
+<tr><td>成就解锁</td><td>成就</td><td>"恭喜您连续健康打卡 30 天，获得「坚持之星」成就徽章！"</td></tr>
+<tr><td>管理员发布</td><td>系统</td><td>维护公告等</td></tr>
+</tbody></table>
+<p>体征越界检测在体征录入/设备同步入口处同步执行；定时提醒用 Spring @Scheduled。</p>
+<h3>6.3 权限与角色</h3>
+<table>
+<thead><tr>
+<th>角色</th>
+<th>权限</th>
+</tr></thead><tbody>
+<tr><td>普通用户</td><td>本人全部数据读写</td></tr>
+<tr><td>医生</td><td>查看绑定患者的体征/报告/计划，可维护风险评估规则与建议</td></tr>
+<tr><td>管理员</td><td>用户管理（启用/禁用）、计划库模板维护、系统公告发布</td></tr>
+</tbody></table>
+<p>数据权限在 Service 层强制校验"资源属主 = token 用户"，杜绝横向越权。</p>
+<hr class="section-divider">
+<h2 id="section-7">7 出错处理与安全设计</h2>
+<p>本章分别给出系统异常处理策略与安全防护措施。</p>
+<h3>7.1 出错处理</h3>
+<ul><li>全局异常处理器（@RestControllerAdvice）兜底：业务异常返回对应 code 与中文 message；未知异常返回 500 与"系统繁忙"，细节写日志不外泄。</li><li>参数校验：JSR-303 注解（@NotNull、@Pattern、@Min/@Max）+ 体征值域白名单（心率 30-220、收缩压 60-260、舒张压 40-160、血糖 1.0-33.3、血氧 50-100、睡眠 0-24 小时、步数 0-100000），越界值拒收并提示。</li><li>前端：axios 响应拦截器统一处理——401 清除本地 token 跳登录页；400 弹出 message；网络异常提示"网络连接失败，请稍后重试"。</li><li>文件下载：报告不存在或无权限时返回 404/403 JSON，前端不触发保存。</li></ul>
+<h3>7.2 安全设计</h3>
+<table>
+<thead><tr>
+<th>项</th>
+<th>设计</th>
+</tr></thead><tbody>
+<tr><td>密码存储</td><td>现状为 MD5；升级方案：BCrypt 加盐，登录时兼容旧 MD5 并引导重置</td></tr>
+<tr><td>会话</td><td>JWT（有效期 2 小时 + 刷新机制），退出即注销</td></tr>
+<tr><td>越权防护</td><td>所有按 id 的读写先校验属主；user_id 一律取自 token</td></tr>
+<tr><td>SQL 注入</td><td>MyBatis 预编译参数（#{}），禁用字符串拼接</td></tr>
+<tr><td>XSS</td><td>前端插值默认转义（Vue）；富文本字段入库前过滤</td></tr>
+<tr><td>敏感数据</td><td>手机号展示脱敏（138****1234）；健康数据接口仅限本人/授权医生</td></tr>
+<tr><td>接口防刷</td><td>验证码接口按手机号 60 秒限流；登录失败 5 次锁定 10 分钟</td></tr>
+</tbody></table>
+<hr class="section-divider">
+<h2 id="section-8">8 系统部署与测试要点</h2>
+<p>本章给出系统部署步骤与验收测试要点。</p>
+<h3>8.1 部署步骤</h3>
+<ol><li>执行 <code>health_manager.sql</code> 初始化数据库（脚本含 DROP 重建，注意仅用于开发环境）。</li><li>后端配置 application.yml（数据库连接、JWT 密钥、文件存储路径），打包为可执行 jar 部署。</li><li>前端静态资源由 Nginx 托管，<code>/api</code> 反向代理至后端 8080 端口。</li><li>验证账号：zhangsan / 123456（普通用户），lisi / 123456（管理员）。</li></ol>
+<h3>8.2 测试要点</h3>
+<table>
+<thead><tr>
+<th>类别</th>
+<th>用例要点</th>
+</tr></thead><tbody>
+<tr><td>登录</td><td>正确/错误密码、禁用账号、验证码过期、重复发送限流</td></tr>
+<tr><td>体征</td><td>各类型值域边界拒收、7/30/90 天范围切换数据正确、血压双值展示</td></tr>
+<tr><td>计划</td><td>任务全勾选后进度 100% 且状态自动完成、加入模板生成任务清单、成效数据不足提示</td></tr>
+<tr><td>打卡</td><td>当日重复打卡拦截、连续 30 天成就触发且消息生成</td></tr>
+<tr><td>消息</td><td>未读角标与列表一致、单条/全部已读、类型筛选</td></tr>
+<tr><td>安全</td><td>篡改 token 访问他人数据被拒（403）、SQL 注入用例、手机号脱敏展示</td></tr>
+</tbody></table>
+</main>
+</body>
+</html>

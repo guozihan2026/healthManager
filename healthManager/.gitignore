@@ -1,0 +1,20 @@
+# 依赖与构建产物不入库
+node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/target/
+dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 运行数据与日志
+backend/logs/
+backend/files/*.tmp
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
