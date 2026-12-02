@@ -89,7 +89,9 @@ onMounted(async () => {
     form.birthDate = (p.birthDate || '').slice(0, 10)
     form.email = p.email || ''
     form.address = p.address || ''
-  } catch (e) {}
+  } catch (e) {
+    // 资料加载失败时保持空表单，不阻塞其他设置项
+  }
 })
 
 async function saveProfile() {

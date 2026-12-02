@@ -132,8 +132,10 @@ const trendChart = useChart(trendEl, () => {
   if (current.value === 'bp' && trendData.values2) {
     series.push(areaSeries('舒张压', trendData.values2, '#52c41a'))
   }
-  const min = Math.min(...(trendData.values.length ? trendData.values : [0]))
-  const max = Math.max(...(trendData.values.length ? trendData.values : [1]))
+  // 纵轴范围必须覆盖全部序列（血压的收缩压/舒张压数值差一倍，只看 values 会把舒张压挤到轴外）
+  const all = [...trendData.values, ...(trendData.values2 || [])]
+  const min = all.length ? Math.min(...all) : 0
+  const max = all.length ? Math.max(...all) : 1
   return {
     grid: baseGrid(),
     legend: { top: 0, textStyle: { color: '#8a94a6' } },

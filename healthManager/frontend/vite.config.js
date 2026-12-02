@@ -3,6 +3,11 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   plugins: [vue()],
+  // 预构建会把 echarts 拆成多个入口，浏览器缓存一旦与源码版本错位，
+  // 就会出现「grid/legend 未注册、只画空白」的问题；开发模式直接走原生 ESM，杜绝这种错位。
+  optimizeDeps: {
+    exclude: ['echarts']
+  },
   server: {
     port: 5173,
     proxy: {

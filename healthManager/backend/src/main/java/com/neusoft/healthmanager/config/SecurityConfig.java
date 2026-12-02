@@ -49,7 +49,7 @@ public class SecurityConfig {
                 .authenticationEntryPoint(entryPoint)
                 .accessDeniedHandler(accessDeniedHandler).and()
             .authorizeRequests()
-                .antMatchers("/api/auth/**", "/error").permitAll()
+                .antMatchers("/api/auth/**", "/api/lab/**", "/error").permitAll()
                 .antMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()
             .and()

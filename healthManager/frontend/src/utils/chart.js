@@ -30,7 +30,7 @@ export function baseAxis(data, name) {
   }
 }
 
-export function valueAxis(color) {
+export function valueAxis() {
   return {
     type: 'value',
     axisLabel: { color: '#8a94a6' },
@@ -71,7 +71,12 @@ export function useChart(elRef, getOption) {
   let stopWatch = null
 
   function render() {
-    if (chart.value && elRef.value) {
+    // 首次拿到数据时容器可能刚从 v-show 变为可见，这里补一次初始化，避免「有数据但没画布」
+    if (!chart.value) {
+      ensureChart()
+      return
+    }
+    if (elRef.value) {
       chart.value.setOption(getOption(), true)
     }
   }
@@ -87,8 +92,20 @@ export function useChart(elRef, getOption) {
   function ensureChart() {
     if (chart.value || !elRef.value) return
     if (elRef.value.clientWidth === 0 || elRef.value.clientHeight === 0) return
-    chart.value = echarts.init(elRef.value)
-    render()
+    try {
+      chart.value = echarts.init(elRef.value)
+      chart.value.setOption(getOption(), true)
+      // 兜底自检：setOption 之后没有 canvas，说明 ECharts 组件没注册或画布被环境禁用，
+      // 与其留一块空白，不如把原因显示出来，方便定位
+      if (!elRef.value.querySelector('canvas')) {
+        elRef.value.textContent = '图表未渲染：ECharts 画布创建失败（组件未注册或被浏览器扩展拦截）'
+        console.error('[ECharts] setOption 后未生成 canvas')
+      }
+    } catch (e) {
+      chart.value = null
+      elRef.value.textContent = '图表渲染失败：' + ((e && e.message) || e)
+      console.error('[ECharts] 初始化失败', e)
+    }
   }
 
   /** 供页面在页签切换后调用：容器刚变为可见时补初始化 + 校正尺寸 */
@@ -102,7 +119,7 @@ export function useChart(elRef, getOption) {
     ensureChart()
     window.addEventListener('resize', resize)
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(resize)
+      observer = new ResizeObserver(refresh)
       observer.observe(elRef.value)
     }
     // 放到 onMounted 内创建：watch 会立即求值一次以收集依赖，

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  部门 Mapper XML（实验：部门-员工 一对多关联查询）
+  resultMap 中用 <collection> 把同一部门的多行员工聚合到 Dept.emps 中。
+-->
+<mapper namespace="com.neusoft.healthmanager.lab.mapper.DeptMapper">
+
+    <resultMap id="DeptWithEmpsMap" type="com.neusoft.healthmanager.lab.entity.Dept">
+        <id column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <collection property="emps" ofType="com.neusoft.healthmanager.lab.entity.Emp">
+            <id column="emp_id" property="empId"/>
+            <result column="emp_name" property="empName"/>
+            <result column="emp_gender" property="empGender"/>
+            <result column="emp_dept_id" property="deptId"/>
+            <result column="entry_time" property="entryTime"/>
+        </collection>
+    </resultMap>
+
+    <!-- LEFT JOIN：没有员工的部门也要查出来，此时 emp_* 列全为 NULL -->
+    <select id="selectAllWithEmps" resultMap="DeptWithEmpsMap">
+        SELECT d.dept_id,
+               d.dept_name,
+               e.emp_id,
+               e.emp_name,
+               e.emp_gender,
+               e.dept_id AS emp_dept_id,
+               e.entry_time
+        FROM dept d
+                 LEFT JOIN emp e ON e.dept_id = d.dept_id
+        ORDER BY d.dept_id, e.emp_id
+    </select>
+
+</mapper>
