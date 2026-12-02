@@ -2,6 +2,24 @@
 
 前端 Vue3 + Vite，后端 Spring Boot 2.7 + MyBatis-Plus + Spring Security(JWT) + MySQL + Redis。
 
+## 快速运行（任选一种）
+
+| 方式 | 操作 |
+|---|---|
+| **一键启动（推荐）** | 双击根目录 `start-all.bat`：自动检测/启动本地 Redis（开发兜底）、启动后端 8080、再启动前端 5173 |
+| 分别启动 | `start-backend.bat`（含 jar 不存在时自动 `mvn package`）+ `start-frontend.bat` |
+| 只起 Redis | start-redis.bat（用 IDEA 的 ▶ 启动后端时，先双击这个并保持窗口不关） |
+| **IDEA 运行按钮** | 右上角运行配置下拉框选 **「后端 8080 (jar)」** → ▶；再选 **「前端 5173 (npm)」** → ▶（配置在 `.run/` 目录） |
+| 命令行 | 见下方「二、启动步骤」 |
+
+> 本机没装 Redis 时，`start-backend.bat` 会自动用 `tools/dev/redis-dev.py` 起一个本地开发版（仅联调用，生产请装真实 Redis）。
+> IDEA 里如果是普通项目（没有 Maven 模块），用 `.run` 里的 JAR Application 配置即可运行；想用 Spring Boot 面板，可右键 `backend/pom.xml` → **Add as Maven Project**。
+
+> **注意工程根目录**：如果 IDEA 打开的是外层 `healthManager(1)`（代码在它的 `healthManager` 子目录里），
+> `.run` 里的路径已经写成 `$PROJECT_DIR$/healthManager/...`；
+> 如果直接以 `healthManager` 子目录作为工程根打开，需要把这些路径里的 `healthManager/` 前缀去掉。
+> 命令行同理：先 `cd healthManager` 再执行脚本。
+
 ## 一、环境要求（缺一不可）
 
 | 依赖 | 版本 | 说明 |
