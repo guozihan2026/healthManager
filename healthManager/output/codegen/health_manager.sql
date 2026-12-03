@@ -428,21 +428,35 @@ WITH RECURSIVE days AS (
     SELECT d + 1 FROM days WHERE d < 90
 ),
 t AS (
-    SELECT 'heart'   AS sign_type, '次/分'  AS unit, 64 + FLOOR(RAND() * 24) AS v1, CAST(NULL AS DECIMAL(10,2)) AS v2, 8  AS h
-    UNION ALL SELECT 'bp',      'mmHg',   112 + FLOOR(RAND() * 15), 72 + FLOOR(RAND() * 13), 8
-    UNION ALL SELECT 'glucose', 'mmol/L', ROUND(4.4 + RAND() * 2.1, 1), NULL, 7
-    UNION ALL SELECT 'weight',  'kg',     ROUND(67.5 + RAND() * 3.0, 1), NULL, 7
-    UNION ALL SELECT 'spo2',    '%',      95 + FLOOR(RAND() * 4), NULL, 22
-    UNION ALL SELECT 'sleep',   '小时',    ROUND(6.1 + RAND() * 2.0, 1), NULL, 23
-    UNION ALL SELECT 'steps',   '步',      4800 + FLOOR(RAND() * 4400), NULL, 20
+    SELECT 'heart'   AS sign_type, '次/分'  AS unit, 8  AS h
+    UNION ALL SELECT 'bp',      'mmHg',   8
+    UNION ALL SELECT 'glucose', 'mmol/L', 7
+    UNION ALL SELECT 'weight',  'kg',     7
+    UNION ALL SELECT 'spo2',    '%',      22
+    UNION ALL SELECT 'sleep',   '小时',    23
+    UNION ALL SELECT 'steps',   '步',      20
 )
-SELECT 1, t.sign_type, t.v1, t.v2, t.unit,
+SELECT 1,
+       t.sign_type,
+       CASE t.sign_type
+            WHEN 'heart'   THEN 62 + FLOOR(RAND() * 26)
+            WHEN 'bp'      THEN 110 + FLOOR(RAND() * 19)
+            WHEN 'glucose' THEN ROUND(4.2 + RAND() * 2.6, 1)
+            WHEN 'weight'  THEN ROUND(67.0 + RAND() * 4.0, 1)
+            WHEN 'spo2'    THEN 94 + FLOOR(RAND() * 5)
+            WHEN 'sleep'   THEN ROUND(5.8 + RAND() * 2.6, 1)
+            ELSE 4200 + FLOOR(RAND() * 5600)
+       END,
+       CASE WHEN t.sign_type = 'bp' THEN 70 + FLOOR(RAND() * 16) ELSE NULL END,
+       t.unit,
        TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL days.d DAY), MAKETIME(t.h, 0, 0)),
        '手动'
 FROM days CROSS JOIN t
 WHERE NOT EXISTS (
-    SELECT 1 FROM sign_record s
-    WHERE s.user_id = 1 AND s.sign_type = t.sign_type
+    SELECT 1
+    FROM sign_record s
+    WHERE s.user_id = 1
+      AND s.sign_type = t.sign_type
       AND DATE(s.measure_time) = DATE_SUB(CURDATE(), INTERVAL days.d DAY)
 );
 
