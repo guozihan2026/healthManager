@@ -299,13 +299,6 @@ INSERT INTO sign_record (record_id, user_id, sign_type, value, value2, unit, mea
 (27, 1, 'weight', 67.0, NULL, 'kg', '2025-11-02 07:00:00', '设备同步', 3),
 (28, 1, 'weight', 66.5, NULL, 'kg', '2025-11-03 07:00:00', '设备同步', 3),
 -- 血氧
-(29, 1, 'spo2', 97, NULL, '%', '2025-10-28 22:00:00', '设备同步', 1),
-(30, 1, 'spo2', 98, NULL, '%', '2025-10-29 22:00:00', '设备同步', 1),
-(31, 1, 'spo2', 97, NULL, '%', '2025-10-30 22:00:00', '设备同步', 1),
-(32, 1, 'spo2', 98, NULL, '%', '2025-10-31 22:00:00', '设备同步', 1),
-(33, 1, 'spo2', 99, NULL, '%', '2025-11-01 22:00:00', '设备同步', 1),
-(34, 1, 'spo2', 98, NULL, '%', '2025-11-02 22:00:00', '设备同步', 1),
-(35, 1, 'spo2', 97, NULL, '%', '2025-11-03 22:00:00', '设备同步', 1),
 -- 睡眠
 (36, 1, 'sleep', 7.2, NULL, '小时', '2025-10-28 23:00:00', '设备同步', 1),
 (37, 1, 'sleep', 7.5, NULL, '小时', '2025-10-29 23:00:00', '设备同步', 1),
@@ -423,7 +416,7 @@ UPDATE device            SET bind_time     = bind_time     + INTERVAL @shift DAY
 
 INSERT INTO sign_record (user_id, sign_type, value, value2, unit, measure_time, source)
 WITH RECURSIVE days AS (
-    SELECT 8 AS d
+    SELECT 0 AS d
     UNION ALL
     SELECT d + 1 FROM days WHERE d < 90
 ),
@@ -445,7 +438,7 @@ SELECT 1,
             WHEN 'bp'      THEN ROUND(119 + 7 * SIN(days.d / 5.5) + 2 * SIN(days.d / 2.1))
             WHEN 'glucose' THEN ROUND(5.4 + 0.7 * SIN(days.d / 3.7) + 0.25 * SIN(days.d / 1.3), 1)
             WHEN 'weight'  THEN ROUND(69 + 1.3 * SIN(days.d / 8.0) + 0.3 * SIN(days.d / 2.5), 1)
-            WHEN 'spo2'    THEN ROUND(96.5 + 1.4 * SIN(days.d / 5.0))
+            WHEN 'spo2'    THEN ROUND(96.5 + 1.4 * SIN(days.d / 5.0) + 0.4 * SIN(days.d / 1.8), 2)
             WHEN 'sleep'   THEN ROUND(7.0 + 0.9 * SIN(days.d / 4.2) + 0.3 * SIN(days.d / 1.9), 1)
             ELSE ROUND(6800 + 1800 * SIN(days.d / 3.5) + 500 * SIN(days.d / 1.2))
        END,

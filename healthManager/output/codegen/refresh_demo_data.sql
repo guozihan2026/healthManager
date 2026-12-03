@@ -23,7 +23,7 @@ UPDATE device             SET bind_time    = bind_time    + INTERVAL @shift DAY;
 -- 补 8~90 天前的体征记录（每个体征每天一条，已存在则跳过，可重复执行）
 INSERT INTO sign_record (user_id, sign_type, value, value2, unit, measure_time, source)
 WITH RECURSIVE days AS (
-    SELECT 8 AS d
+    SELECT 0 AS d
     UNION ALL
     SELECT d + 1 FROM days WHERE d < 90
 ),
@@ -45,7 +45,7 @@ SELECT 1,
             WHEN 'bp'      THEN ROUND(119 + 7 * SIN(days.d / 5.5) + 2 * SIN(days.d / 2.1))
             WHEN 'glucose' THEN ROUND(5.4 + 0.7 * SIN(days.d / 3.7) + 0.25 * SIN(days.d / 1.3), 1)
             WHEN 'weight'  THEN ROUND(69 + 1.3 * SIN(days.d / 8.0) + 0.3 * SIN(days.d / 2.5), 1)
-            WHEN 'spo2'    THEN ROUND(96.5 + 1.4 * SIN(days.d / 5.0))
+            WHEN 'spo2'    THEN ROUND(96.5 + 1.4 * SIN(days.d / 5.0) + 0.4 * SIN(days.d / 1.8), 2)
             WHEN 'sleep'   THEN ROUND(7.0 + 0.9 * SIN(days.d / 4.2) + 0.3 * SIN(days.d / 1.9), 1)
             ELSE ROUND(6800 + 1800 * SIN(days.d / 3.5) + 500 * SIN(days.d / 1.2))
        END,
