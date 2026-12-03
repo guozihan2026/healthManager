@@ -436,18 +436,22 @@ t AS (
     UNION ALL SELECT 'sleep',   '小时',    23
     UNION ALL SELECT 'steps',   '步',      20
 )
+-- 数值由「距今天的天数 d」通过正弦函数确定，不依赖 RAND()：
+-- 同一个 d 永远得到同一个值，重复导入结果完全一致，但相邻日期之间有自然的起伏
 SELECT 1,
        t.sign_type,
        CASE t.sign_type
-            WHEN 'heart'   THEN 62 + FLOOR(RAND() * 26)
-            WHEN 'bp'      THEN 110 + FLOOR(RAND() * 19)
-            WHEN 'glucose' THEN ROUND(4.2 + RAND() * 2.6, 1)
-            WHEN 'weight'  THEN ROUND(67.0 + RAND() * 4.0, 1)
-            WHEN 'spo2'    THEN 94 + FLOOR(RAND() * 5)
-            WHEN 'sleep'   THEN ROUND(5.8 + RAND() * 2.6, 1)
-            ELSE 4200 + FLOOR(RAND() * 5600)
+            WHEN 'heart'   THEN ROUND(74 + 9 * SIN(days.d / 4.5) + 3 * SIN(days.d / 1.7))
+            WHEN 'bp'      THEN ROUND(119 + 7 * SIN(days.d / 5.5) + 2 * SIN(days.d / 2.1))
+            WHEN 'glucose' THEN ROUND(5.4 + 0.7 * SIN(days.d / 3.7) + 0.25 * SIN(days.d / 1.3), 1)
+            WHEN 'weight'  THEN ROUND(69 + 1.3 * SIN(days.d / 8.0) + 0.3 * SIN(days.d / 2.5), 1)
+            WHEN 'spo2'    THEN ROUND(96.5 + 1.4 * SIN(days.d / 5.0))
+            WHEN 'sleep'   THEN ROUND(7.0 + 0.9 * SIN(days.d / 4.2) + 0.3 * SIN(days.d / 1.9), 1)
+            ELSE ROUND(6800 + 1800 * SIN(days.d / 3.5) + 500 * SIN(days.d / 1.2))
        END,
-       CASE WHEN t.sign_type = 'bp' THEN 70 + FLOOR(RAND() * 16) ELSE NULL END,
+       CASE WHEN t.sign_type = 'bp'
+            THEN ROUND(78 + 4 * SIN(days.d / 5.5) + 1 * SIN(days.d / 2.1))
+            ELSE NULL END,
        t.unit,
        TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL days.d DAY), MAKETIME(t.h, 0, 0)),
        '手动'
