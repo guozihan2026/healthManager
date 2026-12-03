@@ -49,18 +49,24 @@ healthManager/
 
 ### 1）初始化数据库
 
+**一条命令搞定**（脚本内部会自动建库、建表、导入演示数据，并把日期平移到当天、补齐 90 天历史体征）：
+
 ```bash
-mysql -uroot -p123456 -e "CREATE DATABASE IF NOT EXISTS health_manager DEFAULT CHARSET utf8mb4;"
+mysql -uroot -p123456 --default-character-set=utf8mb4 < healthManager/output/codegen/health_manager.sql
 
-# 主库建表 + 演示数据
-mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/output/codegen/health_manager.sql
-
-# 刷新演示数据：整体平移到"今天" + 自动补 90 天历史体征（可重复执行）
-mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/output/codegen/refresh_demo_data.sql
-
-# 实验：部门 / 员工表
+# 实验用的部门 / 员工表
 mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/backend/sql/dept_emp.sql
 ```
+
+> 导入完成后，`sign_record` 每个体征有 90 天记录，「近 30 天 / 近 90 天」曲线直接可用。
+>
+> ⚠️ 该脚本会 `DROP TABLE` 后重建，**重复执行会重置演示数据**。首次初始化用它；日常只刷新日期请用下面的脚本。
+>
+> **每天演示前**再执行一次下面的脚本即可把日期平移到当天（会跳过已存在的记录，可重复执行）：
+>
+> ```bash
+> mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/output/codegen/refresh_demo_data.sql
+> ```
 
 数据库账号密码在 `healthManager/backend/src/main/resources/application.yml` 里，本机不同请自行修改。
 
