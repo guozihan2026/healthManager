@@ -58,6 +58,9 @@ mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthMan
 # 把演示数据平移到"今天"（否则首页"今日"指标全是 --）
 mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/output/codegen/refresh_demo_data.sql
 
+# 补 90 天历史体征（否则「近 30 天 / 近 90 天」曲线只有 7 个点；脚本可重复执行）
+mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/output/codegen/demo_sign_90d.sql
+
 # 实验：部门 / 员工表
 mysql -uroot -p123456 --default-character-set=utf8mb4 health_manager < healthManager/backend/sql/dept_emp.sql
 ```
