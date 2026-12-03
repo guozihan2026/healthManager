@@ -47,9 +47,15 @@ healthManager/
 
 ## 三、快速开始
 
-### 1）初始化数据库
+### 1）初始化数据库（**不需要手动执行任何 SQL**）
 
-**一条命令搞定**（脚本内部会自动建库、建表、导入演示数据，并把日期平移到当天、补齐 90 天历史体征）：
+**推荐：直接双击 `healthManager\start-all.bat`**
+
+首次运行时脚本会自动完成：建库 → 建表 → 导入演示数据（日期平移到当天 + 补齐 90 天历史体征）→ 启动 Redis → 启动后端 → 启动前端。整个过程不需要输入任何东西。
+
+> 前提：本机 MySQL 已启动，账号密码是 `root / 123456`（与你 `application.yml` 里的一致）；如果账号不同，改 `start-backend.bat` 里的两处 `-uroot -p123456` 即可。
+
+**如果想手动执行**（等价于脚本里的动作）：
 
 ```bash
 mysql -uroot -p123456 --default-character-set=utf8mb4 < healthManager/output/codegen/health_manager.sql
